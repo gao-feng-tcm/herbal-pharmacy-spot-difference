@@ -12,6 +12,12 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// Herbal Pharmacy Night Shift — a spot-the-difference game in a traditional Chinese
+// herbal pharmacy. Three difficulty levels (5/7/9 differences), hints, timer and score.
+// All artwork is SVG drawn in code inside game/index.html; no external assets.
+const GAME_TITLE = 'Herbal Pharmacy Night Shift — Spot the Difference';
+console.log(`Packing entry: ${GAME_TITLE}`);
+
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
