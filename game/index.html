@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中药房夜班找不同 · Herbal Pharmacy Night Shift</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{--ink:#2b1d12;--gold:#c8a048;--cream:#fff8ea}
+  body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:radial-gradient(1100px 520px at 50% -10%,#2c5a52 0%,transparent 60%),
+      radial-gradient(800px 400px at 90% 110%,#4a2f1a 0%,transparent 55%),
+      linear-gradient(160deg,#102622,#0a1a17 70%);
+    color:var(--cream);min-height:100vh;padding:18px 14px 26px}
+  .wrap{max-width:1280px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;margin-bottom:12px}
+  .title{display:flex;align-items:center;gap:14px}
+  .seal{width:56px;height:56px;border-radius:10px;flex:0 0 auto;background:linear-gradient(145deg,#c8452f,#9c2b1d);
+    display:flex;align-items:center;justify-content:center;font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;
+    font-size:30px;font-weight:700;color:#ffe9d6;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,233,214,.55);transform:rotate(-3deg)}
+  h1{font-family:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;font-size:34px;letter-spacing:3px;color:#f3dfae;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .subtitle{font-size:13px;color:#b9cfc4;letter-spacing:1.5px;margin-top:3px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:rgba(246,234,210,.08);border:1px solid rgba(200,160,72,.45);border-radius:12px;padding:8px 16px;text-align:center;min-width:92px}
+  .stat .v{font-size:24px;font-weight:800;color:#f3dfae;font-variant-numeric:tabular-nums;line-height:1.1}
+  .stat .k{font-size:11px;color:#a9c2b4;letter-spacing:2px;margin-top:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+  .group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .group .lbl{font-size:13px;color:#a9c2b4;letter-spacing:2px}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid rgba(200,160,72,.6);
+    background:rgba(246,234,210,.07);color:#efe3c2;padding:8px 18px;font-size:15px;transition:all .15s ease}
+  button:hover{background:rgba(200,160,72,.22);transform:translateY(-1px)}
+  button.active{background:linear-gradient(145deg,#d9b45c,#b98c33);color:#2b1d12;font-weight:800;border-color:#e8c877;box-shadow:0 4px 14px rgba(200,160,72,.35)}
+  button.primary{background:linear-gradient(145deg,#c8452f,#9c2b1d);border-color:#e08a76;color:#ffe9d6;font-weight:700}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:860px){.board{grid-template-columns:1fr}h1{font-size:26px}}
+  .panel{position:relative;border-radius:16px;overflow:hidden;border:3px solid #6d4a26;
+    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 0 0 2px rgba(232,200,119,.35);
+    background:#1c2b26;cursor:crosshair;user-select:none;-webkit-user-select:none}
+  .panel svg{display:block;width:100%;height:auto}
+  .panel .tag{position:absolute;top:10px;left:10px;z-index:5;pointer-events:none;
+    background:rgba(15,44,41,.82);border:1px solid rgba(200,160,72,.7);color:#f3dfae;
+    font-size:13px;letter-spacing:3px;padding:4px 12px 4px 15px;border-radius:999px}
+  .ring{position:absolute;z-index:6;pointer-events:none;border:3px solid #ffd34d;border-radius:50%;
+    box-shadow:0 0 0 2px rgba(179,58,43,.85),0 0 18px rgba(255,211,77,.8);
+    transform:translate(-50%,-50%);animation:pop .35s ease}
+  .ring::after{content:"✓";position:absolute;right:-9px;top:-13px;background:#b33a2b;color:#ffe9d6;
+    width:20px;height:20px;border-radius:50%;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:800}
+  @keyframes pop{0%{transform:translate(-50%,-50%) scale(1.7);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  .wrongmark{position:absolute;z-index:6;pointer-events:none;color:#ff5a45;font-size:34px;font-weight:900;
+    transform:translate(-50%,-50%);text-shadow:0 2px 6px rgba(0,0,0,.7);animation:fadeout .7s ease forwards}
+  @keyframes fadeout{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}30%{transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0}}
+  .hintpulse{position:absolute;z-index:6;pointer-events:none;border:3px dashed #7ee0c3;border-radius:50%;
+    transform:translate(-50%,-50%);animation:pulse 1s ease-in-out 3}
+  @keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(.75);opacity:.5}50%{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .progress{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+  .dots{display:flex;gap:8px}
+  .dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(200,160,72,.65);
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:#a9c2b4;background:rgba(246,234,210,.06)}
+  .dot.on{background:linear-gradient(145deg,#d9b45c,#b98c33);color:#2b1d12;font-weight:800;border-color:#e8c877}
+  .msg{font-size:16px;color:#e9dcba;min-height:24px}
+  .msg b{color:#ffd34d}
+  footer{margin-top:14px;font-size:12.5px;color:#8fae9d;letter-spacing:.5px;line-height:1.7}
+  .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(6,18,15,.72);backdrop-filter:blur(5px);padding:20px}
+  .overlay.hidden{display:none}
+  .card{max-width:560px;width:100%;text-align:center;border-radius:20px;padding:38px 36px 32px;
+    background:linear-gradient(165deg,#fdf6e0,#f1dfba);color:var(--ink);
+    border:3px solid #b98c33;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .card .seal{margin:0 auto 14px}
+  .card h2{font-family:"Songti SC","Noto Serif CJK SC","SimSun",serif;font-size:32px;letter-spacing:4px;color:#7a3b1e}
+  .card .en{font-size:12px;letter-spacing:3px;color:#9a7a45;margin:6px 0 16px;text-transform:uppercase}
+  .card p{font-size:15.5px;line-height:1.85;color:#4c3822}
+  .card .rules{display:flex;justify-content:center;gap:10px;margin:18px 0 22px;flex-wrap:wrap}
+  .card .rules span{background:rgba(185,140,51,.14);border:1px solid rgba(185,140,51,.5);
+    border-radius:999px;padding:5px 14px;font-size:13.5px;color:#6d4a26}
+  .card button{font-size:18px;padding:12px 42px}
+  .stars{font-size:44px;letter-spacing:8px;color:#d9a62e;text-shadow:0 3px 8px rgba(185,140,51,.4);margin:8px 0}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 24px}
+  .result-grid div{background:rgba(185,140,51,.13);border-radius:12px;padding:12px 6px}
+  .result-grid .v{font-size:26px;font-weight:800;color:#7a3b1e}
+  .result-grid .k{font-size:12px;color:#9a7a45;letter-spacing:2px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="seal">药</div>
+      <div>
+        <h1>中药房夜班找不同</h1>
+        <div class="subtitle">HERBAL PHARMACY · NIGHT SHIFT · SPOT THE DIFFERENCE</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="stFound">0/5</div><div class="k">已找到 FOUND</div></div>
+      <div class="stat"><div class="v" id="stTime">00:00</div><div class="k">用时 TIME</div></div>
+      <div class="stat"><div class="v" id="stScore">0</div><div class="k">得分 SCORE</div></div>
+      <div class="stat"><div class="v" id="stMiss">0</div><div class="k">错点 MISS</div></div>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="group">
+      <span class="lbl">难度</span>
+      <button data-diff="easy" class="diffbtn active">🌿 学徒 · 5处</button>
+      <button data-diff="normal" class="diffbtn">⚖️ 伙计 · 7处</button>
+      <button data-diff="hard" class="diffbtn">🏮 掌柜 · 9处</button>
+    </div>
+    <div class="group">
+      <button id="btnHint">💡 提示 (<span id="hintLeft">3</span>)</button>
+      <button id="btnSound">🔊 音效开</button>
+      <button id="btnRestart" class="primary">↻ 重新开局</button>
+    </div>
+  </div>
+  <div class="board">
+    <div class="panel" id="panelL"><div class="tag">原 图</div><div class="scene" id="sceneL"></div></div>
+    <div class="panel" id="panelR"><div class="tag">找 不 同</div><div class="scene" id="sceneR"></div></div>
+  </div>
+  <div class="progress">
+    <div class="dots" id="dots"></div>
+    <div class="msg" id="msg">夜深了，掌柜的把药房收拾得整整齐齐——可右图里藏着几处不一样，点出来吧。</div>
+  </div>
+  <footer>
+    玩法：对比左右两图，点击任意一处不同（点哪边都算）。找对 +100 分；错点 −20 分并罚时 3 秒；提示每次 −50 分。全部找到即打烊获胜，还有时间奖励分。<br>
+    全部画面由代码绘制（SVG），无外部图片与请求，离线可玩。All artwork drawn in code — no external assets.
+  </footer>
+</div>
+<div class="overlay" id="startOverlay">
+  <div class="card">
+    <div class="seal">药</div>
+    <h2>中药房夜班找不同</h2>
+    <div class="en">Herbal Pharmacy Night Shift</div>
+    <p>三更半夜，油灯未熄。百子柜、戥子秤、处方笺都还在原处——<br>可总有几样东西，悄悄变了模样。你能全找出来吗？</p>
+    <div class="rules"><span>👀 左右对比</span><span>👆 点击差异</span><span>⏱ 计时计分</span><span>💡 3次提示</span></div>
+    <button class="primary" id="btnStart">开 始 值 夜</button>
+  </div>
+</div>
+<div class="overlay hidden" id="winOverlay">
+  <div class="card">
+    <div class="seal">安</div>
+    <h2>打烊啦，全部找到！</h2>
+    <div class="en">All differences found</div>
+    <div class="stars" id="winStars">★★★</div>
+    <div class="result-grid">
+      <div><div class="v" id="winTime">00:00</div><div class="k">用时</div></div>
+      <div><div class="v" id="winScore">0</div><div class="k">总分</div></div>
+      <div><div class="v" id="winMiss">0</div><div class="k">错点</div></div>
+    </div>
+    <p id="winText">掌柜的点头称赞：眼力不错，明晚还来值夜。</p>
+    <div style="height:20px"></div>
+    <button class="primary" id="btnAgain">再 来 一 局</button>
+    <button id="btnHarder" style="margin-left:10px">挑战更高难度</button>
+  </div>
+</div>
+<script>
+"use strict";
+const DIFFS = [
+  {id:"package", x:566, y:296, r:44, name:"药材包换了颜色"},
+  {id:"flame",   x:288, y:282, r:36, name:"油灯火苗变小了"},
+  {id:"moon",    x:548, y:92,  r:42, name:"窗外月亮翻了个身"},
+  {id:"cat",     x:584, y:424, r:40, name:"橘猫的尾巴翘起来了"},
+  {id:"rx",      x:346, y:172, r:48, name:"处方笺上的药名变了"},
+  {id:"weight",  x:486, y:258, r:38, name:"戥子秤的秤砣挪了位置"},
+  {id:"herb",    x:368, y:92,  r:42, name:"悬挂的药草开了花"},
+  {id:"drawer",  x:188, y:196, r:40, name:"一只抽屉的铜环不见了"},
+  {id:"abacus",  x:486, y:398, r:48, name:"算盘珠子拨动了"},
+];
+const LEVELS = {
+  easy:   ["package","flame","moon","cat","rx"],
+  normal: ["package","flame","moon","cat","rx","weight","herb"],
+  hard:   ["package","flame","moon","cat","rx","weight","herb","drawer","abacus"],
+};
+function sceneSVG(p, changed){
+  const has = id => changed.has(id);
+  const labels = ["当归","黄芪","甘草","白术","茯苓","陈皮","半夏","柴胡","白芍","川芎",
+                  "熟地","枸杞","菊花","薄荷","桔梗","杏仁","桃仁","红花","丹参","山药"];
+  let drawers = "";
+  for(let row=0; row<5; row++){
+    for(let col=0; col<4; col++){
+      const x = 42 + col*52, y = 86 + row*56, i = row*4+col;
+      const isTarget = (row===1 && col===2);
+      const open = isTarget && has("drawer");
+      drawers += `<g>
+        <rect x="${x}" y="${y}" width="48" height="50" rx="3" fill="${open?'#8a5a30':'url(#'+p+'wood)'}" stroke="#4a2c14" stroke-width="1.6"/>
+        <rect x="${x+4}" y="${y+4}" width="40" height="42" rx="2" fill="none" stroke="rgba(255,220,160,.28)" stroke-width="1"/>
+        <rect x="${x+13}" y="${y+6}" width="22" height="17" rx="2" fill="#f3e3bc" stroke="#b98c33" stroke-width=".8"/>
+        <text x="${x+24}" y="${y+19}" text-anchor="middle" font-size="11" fill="#5a3a1a" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif" font-weight="bold">${labels[i]}</text>
+        ${open
+          ? `<rect x="${x+6}" y="${y+30}" width="36" height="13" rx="2" fill="#3a2410"/><ellipse cx="${x+18}" cy="${y+36}" rx="7" ry="4" fill="#c9a86a"/><ellipse cx="${x+31}" cy="${y+37}" rx="6" ry="3.5" fill="#a97f45"/>`
+          : `<circle cx="${x+24}" cy="${y+36}" r="6.5" fill="none" stroke="#d9b45c" stroke-width="2.4"/><circle cx="${x+24}" cy="${y+30}" r="2.6" fill="#d9b45c"/>`}
+      </g>`;
+    }
+  }
+  let beads = "";
+  [0,1,2,3,4,5,6].forEach(i=>{
+    const bx = 446 + i*13.5;
+    const shift = has("abacus") && (i===2||i===3||i===4);
+    beads += `<line x1="${bx}" y1="380" x2="${bx}" y2="416" stroke="#c9a86a" stroke-width="1.4"/>`;
+    beads += `<ellipse cx="${bx}" cy="${shift?388:396}" rx="5.6" ry="4.4" fill="#8a4b22" stroke="#5a2e10"/>`;
+    beads += `<ellipse cx="${bx}" cy="${shift?410:404}" rx="5.6" ry="4.4" fill="#a55c2a" stroke="#5a2e10"/>`;
+  });
+  const stars = [[492,58],[516,128],[596,52],[606,140],[500,160],[580,168]]
+    .map(([x,y])=>`<path d="M${x} ${y-5} L${x+1.6} ${y-1.6} L${x+5} ${y} L${x+1.6} ${y+1.6} L${x} ${y+5} L${x-1.6} ${y+1.6} L${x-5} ${y} L${x-1.6} ${y-1.6} Z" fill="#ffe9a8" opacity=".9"/>`).join("");
+  const flameBig = !has("flame");
+  return `<svg viewBox="0 0 640 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中药房夜景">
+    <defs>
+      <linearGradient id="${p}wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e4f47"/><stop offset=".65" stop-color="#22403a"/><stop offset="1" stop-color="#18302b"/></linearGradient>
+      <linearGradient id="${p}floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4a26"/><stop offset="1" stop-color="#4a2f16"/></linearGradient>
+      <linearGradient id="${p}wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c6a36"/><stop offset="1" stop-color="#7a4e22"/></linearGradient>
+      <linearGradient id="${p}counter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a30"/><stop offset="1" stop-color="#5f3c1c"/></linearGradient>
+      <radialGradient id="${p}glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${p}moon" cx=".4" cy=".4" r=".8"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#ecd28a"/></radialGradient>
+    </defs>
+    <rect width="640" height="480" fill="url(#${p}wall)"/>
+    <rect y="392" width="640" height="88" fill="url(#${p}floor)"/>
+    ${[404,424,444,464].map(y=>`<line x1="0" y1="${y}" x2="640" y2="${y}" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`).join("")}
+    ${[70,190,320,450,570].map(x=>`<line x1="${x}" y1="392" x2="${x-26}" y2="480" stroke="rgba(0,0,0,.2)" stroke-width="2"/>`).join("")}
+    <rect width="640" height="34" fill="#3a2410"/>
+    ${[90,230,370,510].map(x=>`<rect x="${x}" y="0" width="16" height="40" fill="#4a2f16"/>`).join("")}
+    <g>
+      <rect x="472" y="44" width="142" height="152" rx="6" fill="#0e2233" stroke="#5f3c1c" stroke-width="7"/>
+      <line x1="543" y1="44" x2="543" y2="196" stroke="#5f3c1c" stroke-width="5"/>
+      <line x1="472" y1="120" x2="614" y2="120" stroke="#5f3c1c" stroke-width="5"/>
+      ${stars}
+      <circle cx="548" cy="96" r="27" fill="url(#${p}moon)"/>
+      <circle cx="${has("moon")?534:562}" cy="88" r="23" fill="#0e2233"/>
+      <path d="M472 196 Q520 178 560 192 T614 190 L614 196 Z" fill="#122e28"/>
+    </g>
+    <g>
+      <rect x="30" y="62" width="228" height="330" rx="8" fill="#5f3c1c" stroke="#3a2410" stroke-width="4"/>
+      <rect x="30" y="62" width="228" height="18" rx="8" fill="#7a4e22"/>
+      <text x="144" y="76" text-anchor="middle" font-size="12" letter-spacing="6" fill="#f3dfae" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif">百 子 柜</text>
+      ${drawers}
+    </g>
+    <g stroke-linecap="round">
+      <line x1="306" y1="34" x2="306" y2="66" stroke="#c9a86a" stroke-width="2"/>
+      <path d="M306 66 q-20 26 -14 58 M306 66 q0 30 2 62 M306 66 q20 24 15 56" stroke="#5d8a4e" stroke-width="5" fill="none"/>
+      <circle cx="306" cy="68" r="6" fill="#b33a2b"/>
+      <line x1="368" y1="34" x2="368" y2="62" stroke="#c9a86a" stroke-width="2"/>
+      <path d="M368 62 q-22 28 -15 62 M368 62 q-2 34 1 68 M368 62 q21 26 16 60" stroke="#6f9a55" stroke-width="5" fill="none"/>
+      <circle cx="368" cy="64" r="6" fill="#b33a2b"/>
+      ${has("herb")
+        ? [[350,96],[386,92],[356,122],[382,120],[368,108]].map(([x,y])=>`<g><circle cx="${x}" cy="${y}" r="7" fill="#e58bb1"/><circle cx="${x}" cy="${y}" r="3" fill="#ffd34d"/></g>`).join("")
+        : [[352,100],[384,98],[368,124]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="9" fill="#7fae62" transform="rotate(20 ${x} ${y})"/>`).join("")}
+      <line x1="428" y1="34" x2="428" y2="60" stroke="#c9a86a" stroke-width="2"/>
+      <path d="M428 60 q-18 24 -12 52 M428 60 q2 28 3 56 M428 60 q18 22 14 50" stroke="#557f47" stroke-width="5" fill="none"/>
+      <circle cx="428" cy="62" r="6" fill="#b33a2b"/>
+    </g>
+    <g transform="rotate(-3 346 172)">
+      <rect x="302" y="118" width="88" height="112" rx="4" fill="#f8eed2" stroke="#c9a86a" stroke-width="2"/>
+      <line x1="302" y1="140" x2="390" y2="140" stroke="#c8452f" stroke-width="2"/>
+      <text x="346" y="135" text-anchor="middle" font-size="13" letter-spacing="4" fill="#b33a2b" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif" font-weight="bold">处方笺</text>
+      <text x="346" y="172" text-anchor="middle" font-size="25" fill="#2b1d12" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif" font-weight="bold">${has("rx")?"黄芪":"甘草"}</text>
+      <text x="346" y="196" text-anchor="middle" font-size="13" fill="#6d4a26" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif">三钱 · 水煎服</text>
+      <rect x="362" y="204" width="20" height="20" rx="3" fill="#c8452f"/>
+      <text x="372" y="219" text-anchor="middle" font-size="12" fill="#ffe9d6" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif">印</text>
+      <circle cx="346" cy="118" r="5" fill="#8a5a30"/>
+    </g>
+    <g>
+      <rect x="238" y="336" width="392" height="18" rx="4" fill="url(#${p}counter)" stroke="#3a2410" stroke-width="2"/>
+      <rect x="250" y="354" width="368" height="76" fill="#6d4520" stroke="#3a2410" stroke-width="2"/>
+      ${[330,430,530].map(x=>`<rect x="${x}" y="364" width="84" height="56" rx="4" fill="none" stroke="rgba(255,220,160,.25)" stroke-width="2"/>`).join("")}
+      <rect x="238" y="428" width="392" height="10" fill="#4a2f16"/>
+    </g>
+    <g>
+      <circle cx="288" cy="284" r="58" fill="url(#${p}glow)"/>
+      <ellipse cx="288" cy="332" rx="30" ry="8" fill="#3a2410"/>
+      <path d="M262 330 Q288 306 314 330 Q288 340 262 330Z" fill="#8a6a2f" stroke="#5f4718" stroke-width="2"/>
+      <line x1="288" y1="316" x2="288" y2="304" stroke="#2b1d12" stroke-width="3"/>
+      ${flameBig
+        ? `<path d="M288 262 Q306 288 288 306 Q270 288 288 262Z" fill="#ffb43a"/><path d="M288 278 Q297 292 288 303 Q279 292 288 278Z" fill="#ffe9a8"/>`
+        : `<path d="M288 286 Q297 298 288 306 Q279 298 288 286Z" fill="#ff9a3a"/><path d="M288 294 Q293 300 288 304 Q283 300 288 294Z" fill="#ffe9a8"/>`}
+    </g>
+    <g>
+      <path d="M330 336 Q326 302 352 296 L386 296 Q412 302 408 336 Z" fill="#4c4c55" stroke="#2c2c33" stroke-width="2"/>
+      <ellipse cx="369" cy="297" rx="34" ry="8" fill="#5d5d68"/>
+      <circle cx="369" cy="288" r="7" fill="#3a3a42"/>
+      <path d="M352 278 q-6 -12 2 -20 M372 276 q-6 -12 2 -20 M390 278 q-6 -12 2 -20" stroke="rgba(255,248,234,.75)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M322 316 q-14 2 -12 12 M416 316 q14 2 12 12" stroke="#2c2c33" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <g stroke-linecap="round">
+      <line x1="452" y1="336" x2="452" y2="252" stroke="#7a4e22" stroke-width="6"/>
+      <path d="M424 336 L480 336 L466 318 L438 318 Z" fill="#5f3c1c"/>
+      <line x1="398" y1="246" x2="548" y2="238" stroke="#c9a86a" stroke-width="5"/>
+      <circle cx="452" cy="244" r="7" fill="#b98c33" stroke="#7a5a18" stroke-width="2"/>
+      ${[420,445,470,495,520].map(x=>`<line x1="${x}" y1="${246-(x-398)*0.053}" x2="${x}" y2="${238-(x-398)*0.053}" stroke="#7a5a18" stroke-width="1.6"/>`).join("")}
+      <line x1="404" y1="246" x2="388" y2="292" stroke="#e8d9ae" stroke-width="2"/>
+      <line x1="404" y1="246" x2="424" y2="292" stroke="#e8d9ae" stroke-width="2"/>
+      <path d="M382 292 Q406 310 430 292 Q406 300 382 292Z" fill="#b98c33" stroke="#7a5a18" stroke-width="2"/>
+      <ellipse cx="400" cy="290" rx="11" ry="6" fill="#c9a86a"/><ellipse cx="414" cy="291" rx="9" ry="5" fill="#a97f45"/>
+      <g transform="translate(${has("weight")?512:462} ${has("weight")?252:256})">
+        <line x1="0" y1="-14" x2="0" y2="2" stroke="#e8d9ae" stroke-width="2"/>
+        <path d="M-11 16 Q-11 0 0 0 Q11 0 11 16 Q0 21 -11 16Z" fill="#5d5d68" stroke="#2c2c33" stroke-width="2"/>
+        <circle cx="0" cy="-2" r="4" fill="#3a3a42"/>
+      </g>
+    </g>
+    <g>
+      <g transform="rotate(4 566 318)">
+        <path d="M532 336 L540 302 L592 302 L600 336 Z" fill="#d9c08a" stroke="#a97f45" stroke-width="2"/>
+        <line x1="540" y1="312" x2="592" y2="312" stroke="#b33a2b" stroke-width="3"/>
+      </g>
+      <g transform="rotate(-3 566 282)">
+        <path d="M534 302 L543 264 L589 264 L598 302 Z" fill="${has("package")?"#2e7d74":"#c8452f"}" stroke="${has("package")?"#1c554e":"#8f2a1c"}" stroke-width="2"/>
+        <path d="M543 264 Q566 252 589 264" fill="none" stroke="#e8d9ae" stroke-width="3"/>
+        <rect x="552" y="272" width="28" height="24" rx="3" fill="#f8eed2"/>
+        <text x="566" y="290" text-anchor="middle" font-size="16" fill="#b33a2b" font-family="'Noto Serif CJK SC','Songti SC','SimSun',serif" font-weight="bold">福</text>
+      </g>
+    </g>
+    <g>
+      <rect x="434" y="376" width="104" height="46" rx="6" fill="#7a4e22" stroke="#4a2c14" stroke-width="3"/>
+      ${beads}
+      <line x1="434" y1="398" x2="538" y2="398" stroke="#4a2c14" stroke-width="3"/>
+    </g>
+    <g>
+      <path d="M52 446 Q52 420 96 418 L150 418 Q188 420 188 446 Q120 458 52 446Z" fill="#5d5d68" stroke="#2c2c33" stroke-width="2"/>
+      <circle cx="120" cy="414" r="21" fill="#7a7a86" stroke="#2c2c33" stroke-width="2"/>
+      <circle cx="120" cy="414" r="6" fill="#3a3a42"/>
+      <line x1="120" y1="414" x2="168" y2="398" stroke="#8a5a30" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="86" cy="430" rx="16" ry="6" fill="#c9a86a" opacity=".8"/>
+    </g>
+    <g>
+      <ellipse cx="566" cy="442" rx="52" ry="24" fill="#e08a3c"/>
+      <path d="M528 428 q10 16 4 30 M556 422 q10 18 4 36 M586 426 q9 15 4 30" stroke="#b96a24" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="522" cy="428" r="21" fill="#eda254"/>
+      <path d="M508 414 L503 396 L520 406 Z M534 412 L540 395 L546 410 Z" fill="#eda254" stroke="#b96a24" stroke-width="2"/>
+      <path d="M510 410 L507 400 L517 406 Z M537 408 L541 399 L544 408 Z" fill="#f2b8a0"/>
+      <path d="M508 430 q6 5 12 0 M528 430 q6 5 12 0" stroke="#7a4a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M522 438 q3 3 6 0" stroke="#7a4a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      ${has("cat")
+        ? `<path d="M612 438 Q640 420 632 386" stroke="#e08a3c" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M636 404 q4 -8 0 -16" stroke="#b96a24" stroke-width="5" fill="none" stroke-linecap="round"/>`
+        : `<path d="M612 446 Q640 452 636 466" stroke="#e08a3c" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M628 452 q8 2 10 8" stroke="#b96a24" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+      <text x="498" y="402" font-size="17" fill="#b9cfc4" font-family="Georgia,serif" font-style="italic">z</text>
+      <text x="486" y="386" font-size="13" fill="#8fae9d" font-family="Georgia,serif" font-style="italic">z</text>
+    </g>
+    <rect width="640" height="480" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+  </svg>`;
+}
+const $ = id => document.getElementById(id);
+let difficulty = "easy";
+let active = [], found = new Set(), misses = 0, score = 0, hints = 3;
+let startAt = null, elapsed = 0, timerId = null, playing = false, soundOn = true;
+let audioCtx = null;
+function beep(freq, dur, type){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.16, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+const sndGood = () => { beep(880,.14); setTimeout(()=>beep(1318,.2),90); };
+const sndBad  = () => beep(196,.22,"triangle");
+const sndWin  = () => [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.28),i*130));
+function fmt(sec){
+  sec = Math.max(0, Math.floor(sec));
+  return String(Math.floor(sec/60)).padStart(2,"0") + ":" + String(sec%60).padStart(2,"0");
+}
+function renderStats(){
+  $("stFound").textContent = found.size + "/" + active.length;
+  $("stScore").textContent = score;
+  $("stMiss").textContent = misses;
+  $("hintLeft").textContent = hints;
+  $("btnHint").disabled = !playing || hints <= 0;
+  $("dots").innerHTML = active.map((d,i)=>
+    `<div class="dot ${found.has(d.id)?"on":""}">${found.has(d.id)?"✓":i+1}</div>`).join("");
+}
+function tick(){
+  if(!playing) return;
+  $("stTime").textContent = fmt(elapsed + (Date.now()-startAt)/1000);
+}
+function startGame(diff){
+  difficulty = diff || difficulty;
+  document.querySelectorAll(".diffbtn").forEach(b=>b.classList.toggle("active", b.dataset.diff===difficulty));
+  active = LEVELS[difficulty].map(id => DIFFS.find(d=>d.id===id));
+  found = new Set(); misses = 0; score = 0; hints = 3; elapsed = 0;
+  $("sceneL").innerHTML = sceneSVG("L", new Set());
+  $("sceneR").innerHTML = sceneSVG("R", new Set(active.map(d=>d.id)));
+  document.querySelectorAll(".ring,.wrongmark,.hintpulse").forEach(e=>e.remove());
+  $("msg").innerHTML = `本局藏了 <b>${active.length} 处</b>不同，点任意一边都算。夜班眼力大考验，开始！`;
+  $("stTime").textContent = "00:00";
+  playing = true; startAt = Date.now();
+  clearInterval(timerId); timerId = setInterval(tick, 250);
+  renderStats();
+}
+function markRing(diff){
+  ["panelL","panelR"].forEach(pid=>{
+    const panel = $(pid), ring = document.createElement("div");
+    ring.className = "ring";
+    const size = diff.r*2/640*panel.clientWidth;
+    ring.style.width = ring.style.height = size + "px";
+    ring.style.left = (diff.x/640*100) + "%";
+    ring.style.top = (diff.y/480*100) + "%";
+    panel.appendChild(ring);
+  });
+}
+function onPanelClick(panel, ev){
+  if(!playing) return;
+  const rect = panel.getBoundingClientRect();
+  const x = (ev.clientX-rect.left)/rect.width*640;
+  const y = (ev.clientY-rect.top)/rect.height*480;
+  const hit = active.find(d => !found.has(d.id) && Math.hypot(d.x-x, d.y-y) <= d.r);
+  if(hit){
+    found.add(hit.id); score += 100; sndGood(); markRing(hit);
+    $("msg").innerHTML = `找到了！<b>${hit.name}</b>（${found.size}/${active.length}）`;
+    renderStats();
+    if(found.size === active.length) winGame();
+  }else{
+    const already = active.find(d => found.has(d.id) && Math.hypot(d.x-x, d.y-y) <= d.r);
+    if(already){ $("msg").textContent = "这处已经找到啦，看看别的地方。"; return; }
+    misses++; score = Math.max(0, score-20); elapsed += 3; sndBad();
+    const m = document.createElement("div");
+    m.className = "wrongmark"; m.textContent = "✕";
+    m.style.left = (x/640*100)+"%"; m.style.top = (y/480*100)+"%";
+    panel.appendChild(m); setTimeout(()=>m.remove(), 720);
+    panel.classList.remove("shake"); void panel.offsetWidth; panel.classList.add("shake");
+    $("msg").innerHTML = `这里没变哦，<b>−20 分、罚时 3 秒</b>。再仔细瞧瞧。`;
+    renderStats(); tick();
+  }
+}
+function winGame(){
+  playing = false; clearInterval(timerId);
+  const totalSec = elapsed + (Date.now()-startAt)/1000;
+  const bonus = Math.max(0, 300 - Math.floor(totalSec)*2);
+  score += bonus; sndWin(); renderStats();
+  $("stTime").textContent = fmt(totalSec);
+  const stars = misses===0 && hints===3 ? 3 : (misses<=3 ? 2 : 1);
+  $("winStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
+  $("winTime").textContent = fmt(totalSec);
+  $("winScore").textContent = score;
+  $("winMiss").textContent = misses;
+  $("winText").textContent =
+    (stars===3 ? "掌柜的竖起大拇指：分毫不差，明晚还来值夜。" :
+     stars===2 ? "掌柜的点头称赞：眼力不错，药房交给你放心。" :
+                 "总算找齐啦，喝碗安神汤，明晚再接再厉。")
+    + `（含时间奖励 +${bonus} 分）`;
+  $("btnHarder").style.display = difficulty==="hard" ? "none" : "";
+  setTimeout(()=>$("winOverlay").classList.remove("hidden"), 650);
+}
+function useHint(){
+  if(!playing || hints<=0) return;
+  const left = active.filter(d=>!found.has(d.id));
+  if(!left.length) return;
+  hints--; score = Math.max(0, score-50);
+  const d = left[Math.floor(Math.random()*left.length)];
+  ["panelL","panelR"].forEach(pid=>{
+    const panel = $(pid), el = document.createElement("div");
+    el.className = "hintpulse";
+    const size = d.r*2.2/640*panel.clientWidth;
+    el.style.width = el.style.height = size + "px";
+    el.style.left = (d.x/640*100)+"%"; el.style.top = (d.y/480*100)+"%";
+    panel.appendChild(el); setTimeout(()=>el.remove(), 3100);
+  });
+  $("msg").innerHTML = `提示：盯着闪烁的圈圈看（<b>−50 分</b>，还剩 ${hints} 次提示）。`;
+  beep(1046,.16); renderStats();
+}
+$("panelL").addEventListener("click", e=>onPanelClick($("panelL"), e));
+$("panelR").addEventListener("click", e=>onPanelClick($("panelR"), e));
+document.querySelectorAll(".diffbtn").forEach(b=>b.addEventListener("click", ()=>{
+  $("startOverlay").classList.add("hidden"); $("winOverlay").classList.add("hidden");
+  startGame(b.dataset.diff);
+}));
+$("btnRestart").addEventListener("click", ()=>{ $("winOverlay").classList.add("hidden"); startGame(); });
+$("btnHint").addEventListener("click", useHint);
+$("btnSound").addEventListener("click", ()=>{
+  soundOn = !soundOn;
+  $("btnSound").textContent = soundOn ? "🔊 音效开" : "🔇 音效关";
+});
+$("btnStart").addEventListener("click", ()=>{ $("startOverlay").classList.add("hidden"); startGame(); });
+$("btnAgain").addEventListener("click", ()=>{ $("winOverlay").classList.add("hidden"); startGame(); });
+$("btnHarder").addEventListener("click", ()=>{
+  $("winOverlay").classList.add("hidden");
+  startGame(difficulty==="easy" ? "normal" : "hard");
+});
+startGame("easy");
+if(new URLSearchParams(location.search).get("demo")==="1"){
+  $("startOverlay").classList.add("hidden");
+  startGame("normal");
+  ["package","moon"].forEach(id=>{
+    const d = active.find(a=>a.id===id);
+    found.add(id); score += 100; markRing(d);
+  });
+  elapsed = 42; startAt = Date.now();
+  $("msg").innerHTML = "找到了！<b>窗外月亮翻了个身</b>（2/7）";
+  renderStats(); tick();
+}
+</script>
+</body>
+</html>
