@@ -1,3 +1,7 @@
+[![make.fun bounty](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/gao-feng-tcm/herbal-pharmacy-spot-difference/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/gao-feng-tcm/herbal-pharmacy-spot-difference/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+
 # Herbal Pharmacy Night Shift — Spot the Difference
 
 A spot-the-difference game set in a traditional Chinese herbal pharmacy at night. Two side-by-side scenes — a hundred-drawer herb cabinet, a steelyard scale, an oil lamp, a prescription slip, an abacus and a sleeping orange cat — with hand-placed differences hidden in the details. Three difficulty levels (Apprentice 5 / Assistant 7 / Shopkeeper 9 differences), click either panel to mark a find, wrong clicks cost points and time, 3-hint system, live timer and score, sound effects, star-rated win screen. All artwork drawn in code (SVG), single self-contained index.html, zero external assets, playable offline.
